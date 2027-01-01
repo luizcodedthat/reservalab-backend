@@ -7,8 +7,11 @@ import br.edu.ifpe.reservalab.dto.TicketClassificationRequest;
 import br.edu.ifpe.reservalab.dto.TicketClassificationResponse; 
 import br.edu.ifpe.reservalab.enums.TicketStatus;
 import br.edu.ifpe.reservalab.model.Ticket;
+import br.edu.ifpe.reservalab.model.User;
 import br.edu.ifpe.reservalab.repository.TicketRepository;
+import br.edu.ifpe.reservalab.repository.UserRepository;
 import br.edu.ifpe.reservalab.specification.TicketSpecification;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class TicketService {
 
     private final TicketRepository ticketRepository;
+    private final UserRepository userRepository;
     private final TicketClassificationService classificationService; // Injeção do serviço de IA
 
     public Page<TicketResponse> findAll(Pageable pageable) {
@@ -40,9 +44,12 @@ public class TicketService {
 
     @Transactional
     public TicketResponse create(TicketDTO dto) {
-        
+        User creator = userRepository.findById(dto.getCreatedByUserId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Usuário não encontrado: id=" + dto.getCreatedByUserId()));
+
         TicketClassificationResponse aiClassification = classificationService.classify(
-                new TicketClassificationRequest(dto.getTitle(), dto.getDescription())
+                new TicketClassificationRequest(dto.getTitle(), dto.getDescription(), creator.getRole().name())
         );
 
         Ticket ticket = new Ticket();
