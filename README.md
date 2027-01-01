@@ -1,6 +1,6 @@
 # ReservaLab: backend
 
-API do ReservaLab, sistema de reserva de laboratórios e de chamados de manutenção do IFPE Campus Palmares. O projeto foi desenvolvido nas disciplinas de desenvolvimento web do curso de Análise e Desenvolvimento de Sistemas.
+API do ReservaLab, sistema de reserva de laboratórios e de chamados de manutenção do IFPE Campus Palmares. O projeto foi desenvolvido nas disciplinas Projeto de Desenvolvimento de Sistemas Web I e II, do curso de Análise e Desenvolvimento de Sistemas.
 
 A interface web está no repositório [reservalab-frontend](https://github.com/luizcodedthat/reservalab-frontend).
 
