@@ -105,12 +105,19 @@ public class TicketService {
             ticket.setLaboratoryId(dto.getLaboratoryId());
         }
 
-        boolean changesStaffFields = dto.getStatus() != null || dto.getPriority() != null
-                || dto.getAssignedToUserId() != null || dto.getResolutionComment() != null;
+        boolean changesStaffFields = changes(dto.getStatus(), ticket.getStatus())
+                || changes(dto.getPriority(), ticket.getPriority())
+                || changes(dto.getAssignedToUserId(), ticket.getAssignedToUserId())
+                || (!isBlank(dto.getResolutionComment())
+                    && changes(dto.getResolutionComment(), ticket.getResolutionComment()));
 
         if (changesStaffFields && !staff) {
             throw new ForbiddenOperationException(
                     "Apenas secretaria ou técnicos alteram status, prioridade, responsável ou resolução.");
+        }
+
+        if (!staff) {
+            return TicketResponse.from(ticketRepository.save(ticket));
         }
 
         if (dto.getPriority() != null)          ticket.setPriority(dto.getPriority());
@@ -134,6 +141,11 @@ public class TicketService {
     private Ticket getOrThrow(Long id) {
         return ticketRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Chamado não encontrado: id=" + id));
+    }
+
+    /** Reenviar o valor atual conta como sem mudança: o frontend web manda o chamado inteiro no PUT. */
+    private static boolean changes(Object requested, Object current) {
+        return requested != null && !requested.equals(current);
     }
 
     private static boolean isBlank(String value) {
